@@ -181,3 +181,7 @@ GitHub has no built-in setting to create a release when a tag is pushed. This wo
 ## 2026-11-21 — Gitflow reference
 
 The Branches section of `AGENTS.md` now links the Atlassian Gitflow write-up and a short summary of how feature, release, and hotfix branches move. It is there so agents follow Jason's release process: stable, tagged releases on `main`, and branch off `main` until a `develop` branch exists.
+
+## 2026-12-02 — One feature note per feature
+
+Each user-facing feature has one short file in `docs/features/`. That is the place a person or an agent looks to see what the feature does and which source files it touches. `docs/features/README.md` lists them. Notes are written by hand in the change that updates the feature, so there is one current description and it does not come from an auto-refresh.
