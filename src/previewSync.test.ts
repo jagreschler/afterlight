@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { AudioAnalysis } from "./analyzeAudio";
-import { bus, EVENT_PREVIEW_PLAYER_REPORTED_TIME, type PreviewPlayerReportedTime } from "./events/eventBus";
+import { bus, EVENT_PLAYHEAD_MOVED, type PlayheadMoved } from "./events/eventBus";
 import type { Song } from "./itunes";
 import { mountPreviewPlayer } from "./previewPlayer";
 import { mountLightShowGenerator } from "./lightShowGenerator";
@@ -30,10 +30,10 @@ describe("preview sync", () => {
     document.body.append(playerRoot, showRoot);
     mountPreviewPlayer(playerRoot, audio);
     const generator = mountLightShowGenerator(showRoot, async () => readyPreview());
-    const follow = (report: PreviewPlayerReportedTime): void => {
+    const follow = (report: PlayheadMoved): void => {
       generator.follow(report.currentTime);
     };
-    bus.subscribe(EVENT_PREVIEW_PLAYER_REPORTED_TIME, follow);
+    bus.subscribe(EVENT_PLAYHEAD_MOVED, follow);
     generator.songSelected(uploadedSong());
     const start = showRoot.querySelector(".start-point input");
     if (!(start instanceof HTMLInputElement)) {

@@ -1,7 +1,7 @@
 import { analyzePreview, type AnalyzedPreview } from "./analyzePreview";
 import { frameAt } from "./frameAt";
 import { downloadFile } from "./downloadFile";
-import { bus, EVENT_GENERATOR_BUILT_SHOW, type GeneratorBuiltShow } from "./events/eventBus";
+import { bus, EVENT_SHOW_GENERATED, type ShowGenerated } from "./events/eventBus";
 import type { Song } from "./itunes";
 import { mountPreviewRenderer, type LightPreview } from "./previewRenderer";
 import { choreographPulse, type PulseMode } from "./pulse";
@@ -128,13 +128,13 @@ export class LightShowGenerator {
       this.card.setReady(READY);
       this.refreshDownload();
       this.showPreview(frames);
-      const show: GeneratorBuiltShow = {
+      const show: ShowGenerated = {
         song: song,
         seconds: seconds,
         start: start,
         syncLights: synced,
       };
-      bus.publish(EVENT_GENERATOR_BUILT_SHOW, show);
+      bus.publish(EVENT_SHOW_GENERATED, show);
     } catch {
       this.lightShow = null;
       this.zipBytes = null;

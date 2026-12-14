@@ -1,8 +1,8 @@
 import {
   bus,
-  EVENT_PREVIEW_PLAYER_ENDED_CLIP,
-  EVENT_PREVIEW_PLAYER_REPORTED_TIME,
-  type PreviewPlayerReportedTime,
+  EVENT_PREVIEW_ENDED,
+  EVENT_PLAYHEAD_MOVED,
+  type PlayheadMoved,
 } from "./events/eventBus";
 import { PreviewPlayerCard } from "./previewPlayerCard";
 
@@ -16,16 +16,16 @@ export class PreviewPlayer {
   constructor(audio: HTMLAudioElement = new Audio()) {
     this.audio = audio;
     audio.addEventListener("ended", () => {
-      bus.publish(EVENT_PREVIEW_PLAYER_ENDED_CLIP, undefined);
+      bus.publish(EVENT_PREVIEW_ENDED, undefined);
     });
     audio.addEventListener("timeupdate", () => {
       const currentTime = audio.currentTime;
       const rawDuration = audio.duration;
-      const report: PreviewPlayerReportedTime = {
+      const report: PlayheadMoved = {
         currentTime: currentTime,
         duration: clipDuration(rawDuration),
       };
-      bus.publish(EVENT_PREVIEW_PLAYER_REPORTED_TIME, report);
+      bus.publish(EVENT_PLAYHEAD_MOVED, report);
     });
   }
 
@@ -54,14 +54,14 @@ export function mountPreviewPlayer(
 ): PreviewControls {
   const card = new PreviewPlayerCard(root);
   const player = new PreviewPlayer(audio);
-  const showTime = (report: PreviewPlayerReportedTime): void => {
+  const showTime = (report: PlayheadMoved): void => {
     card.setTime(report.currentTime, report.duration);
   };
   const showStopped = (): void => {
     card.setPlaying(false);
   };
-  bus.subscribe(EVENT_PREVIEW_PLAYER_REPORTED_TIME, showTime);
-  bus.subscribe(EVENT_PREVIEW_PLAYER_ENDED_CLIP, showStopped);
+  bus.subscribe(EVENT_PLAYHEAD_MOVED, showTime);
+  bus.subscribe(EVENT_PREVIEW_ENDED, showStopped);
   card.button.addEventListener("click", () => {
     void toggle(player, card);
   });

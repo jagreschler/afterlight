@@ -6,7 +6,7 @@ The list shows the five newest recipes, newest first, and hides when it is empty
 
 ## Files
 
-- `src/recentHistory.ts` loads and saves recipes, keeps five, and turns `GeneratorBuiltShow` into a list update. An upload becomes an update that changes nothing.
+- `src/recentHistory.ts` loads and saves recipes, keeps five, and turns `ShowGenerated` into a list update. An upload becomes an update that changes nothing.
 - `src/recentHistoryCard.ts` draws the Recent list.
-- `src/main.ts` listens for `GeneratorBuiltShow` and replays a click.
-- `src/events/eventBus.ts` carries `GeneratorBuiltShow`.
+- `src/main.ts` listens for `ShowGenerated` and replays a click.
+- `src/events/eventBus.ts` carries `ShowGenerated`.

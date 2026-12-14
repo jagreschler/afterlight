@@ -4,9 +4,9 @@
 
 `src/events/eventBus.ts` is the shared bus. Event names are the `EVENT_...` constants in that file.
 
-`src/lightShowGenerator.ts` publishes `GeneratorBuiltShow`. `src/main.ts` listens and asks recent history to save the recipe.
+`src/lightShowGenerator.ts` publishes `ShowGenerated`. `src/main.ts` listens and asks recent history to save the recipe.
 
-`src/previewPlayer.ts` publishes `PreviewPlayerReportedTime` and `PreviewPlayerEndedClip`. `src/main.ts` listens for the time and moves the light preview. The player card listens for the time and for the clip ending.
+`src/previewPlayer.ts` publishes `PlayheadMoved` and `PreviewEnded`. `src/main.ts` listens for the time and moves the light preview. The player card listens for the time and for the clip ending.
 
 ## Null object
 

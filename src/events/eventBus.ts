@@ -1,17 +1,17 @@
 import type { Song } from "../itunes";
 
-export const EVENT_GENERATOR_BUILT_SHOW = "GeneratorBuiltShow";
-export const EVENT_PREVIEW_PLAYER_REPORTED_TIME = "PreviewPlayerReportedTime";
-export const EVENT_PREVIEW_PLAYER_ENDED_CLIP = "PreviewPlayerEndedClip";
+export const EVENT_SHOW_GENERATED = "ShowGenerated";
+export const EVENT_PLAYHEAD_MOVED = "PlayheadMoved";
+export const EVENT_PREVIEW_ENDED = "PreviewEnded";
 
-export type GeneratorBuiltShow = {
+export type ShowGenerated = {
   song: Song;
   seconds: number;
   start: number;
   syncLights: boolean;
 };
 
-export type PreviewPlayerReportedTime = {
+export type PlayheadMoved = {
   currentTime: number;
   duration: number;
 };

@@ -188,4 +188,4 @@ Each user-facing feature has one short file in `docs/features/`. That is the pla
 
 ## 2026-12-14 — The generator and the preview player publish events
 
-The Nov 21 agent rules say to publish a past-tense event. Generate and the preview player were still keeping lists of callbacks from earlier pulls. Generate now publishes `GeneratorBuiltShow`. The preview player publishes `PreviewPlayerReportedTime` while the song plays, and `PreviewPlayerEndedClip` when the clip finishes. Recent history listens for the built show. The light preview listens for the playhead. The player card listens for the playhead and for the clip ending. Search still uses its own callbacks.
+The Nov 21 agent rules say to publish a past-tense event. Generate and the preview player were still keeping lists of callbacks from earlier pulls. Generate now publishes `ShowGenerated`. The preview player publishes `PlayheadMoved` while the song plays, and `PreviewEnded` when the clip finishes. Recent history listens for the built show. The light preview listens for the playhead. The player card listens for the playhead and for the clip ending. Search still uses its own callbacks.

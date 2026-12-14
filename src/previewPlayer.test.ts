@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   bus,
-  EVENT_PREVIEW_PLAYER_ENDED_CLIP,
-  EVENT_PREVIEW_PLAYER_REPORTED_TIME,
-  type PreviewPlayerReportedTime,
+  EVENT_PREVIEW_ENDED,
+  EVENT_PLAYHEAD_MOVED,
+  type PlayheadMoved,
 } from "./events/eventBus";
 import { mountPreviewPlayer, PreviewPlayer } from "./previewPlayer";
 
@@ -48,13 +48,13 @@ describe("PreviewPlayer", () => {
     const times: Array<[number, number]> = [];
     const ended = vi.fn();
     const alsoEnded = vi.fn();
-    const recordTime = (report: PreviewPlayerReportedTime): void => {
+    const recordTime = (report: PlayheadMoved): void => {
       times.push([report.currentTime, report.duration]);
     };
 
-    bus.subscribe(EVENT_PREVIEW_PLAYER_REPORTED_TIME, recordTime);
-    bus.subscribe(EVENT_PREVIEW_PLAYER_ENDED_CLIP, ended);
-    bus.subscribe(EVENT_PREVIEW_PLAYER_ENDED_CLIP, alsoEnded);
+    bus.subscribe(EVENT_PLAYHEAD_MOVED, recordTime);
+    bus.subscribe(EVENT_PREVIEW_ENDED, ended);
+    bus.subscribe(EVENT_PREVIEW_ENDED, alsoEnded);
     audio.dispatchEvent(new Event("timeupdate"));
     audio.dispatchEvent(new Event("ended"));
 
@@ -68,11 +68,11 @@ describe("PreviewPlayer", () => {
     audio.setClock(1, Number.NaN);
     new PreviewPlayer(audio);
     const seen: number[] = [];
-    const recordDuration = (report: PreviewPlayerReportedTime): void => {
+    const recordDuration = (report: PlayheadMoved): void => {
       seen.push(report.duration);
     };
 
-    bus.subscribe(EVENT_PREVIEW_PLAYER_REPORTED_TIME, recordDuration);
+    bus.subscribe(EVENT_PLAYHEAD_MOVED, recordDuration);
     audio.dispatchEvent(new Event("timeupdate"));
 
     expect(seen).toEqual([0]);
@@ -142,12 +142,12 @@ describe("mounted preview player", () => {
   it("still notifies an outside listener while the clock is moving", () => {
     const audio = stubAudio();
     const seen: number[] = [];
-    const recordTime = (report: PreviewPlayerReportedTime): void => {
+    const recordTime = (report: PlayheadMoved): void => {
       seen.push(report.currentTime);
     };
 
     const { player } = mount(audio);
-    bus.subscribe(EVENT_PREVIEW_PLAYER_REPORTED_TIME, recordTime);
+    bus.subscribe(EVENT_PLAYHEAD_MOVED, recordTime);
     player.load("https://example.com/one.m4a");
     audio.setClock(3, 30);
     audio.dispatchEvent(new Event("timeupdate"));

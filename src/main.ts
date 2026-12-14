@@ -2,10 +2,10 @@ import type { Song } from "./itunes";
 import { searchSongs } from "./itunes";
 import {
   bus,
-  EVENT_GENERATOR_BUILT_SHOW,
-  EVENT_PREVIEW_PLAYER_REPORTED_TIME,
-  type GeneratorBuiltShow,
-  type PreviewPlayerReportedTime,
+  EVENT_SHOW_GENERATED,
+  EVENT_PLAYHEAD_MOVED,
+  type ShowGenerated,
+  type PlayheadMoved,
 } from "./events/eventBus";
 import { mountPreviewPlayer } from "./previewPlayer";
 import { loadRecipes, recentUpdate, type Recipe } from "./recentHistory";
@@ -58,15 +58,15 @@ mountSearchBar(searchRoot, {
 mountUploadSong(uploadRoot, chooseSong);
 const savedRecipes = loadRecipes(localStorage);
 const recent = mountRecentHistory(recentRoot, savedRecipes, replay);
-bus.subscribe(EVENT_GENERATOR_BUILT_SHOW, saveRecent);
-bus.subscribe(EVENT_PREVIEW_PLAYER_REPORTED_TIME, followLights);
+bus.subscribe(EVENT_SHOW_GENERATED, saveRecent);
+bus.subscribe(EVENT_PLAYHEAD_MOVED, followLights);
 
-function saveRecent(show: GeneratorBuiltShow): void {
+function saveRecent(show: ShowGenerated): void {
   const update = recentUpdate(localStorage, show);
   update.apply(recent);
 }
 
-function followLights(report: PreviewPlayerReportedTime): void {
+function followLights(report: PlayheadMoved): void {
   generator.follow(report.currentTime);
 }
 
