@@ -1,12 +1,10 @@
 import type { Song } from "../itunes";
-import type { PulseMode } from "../pulse";
 
 export const EVENT_GENERATOR_BUILT_SHOW = "GeneratorBuiltShow";
 export const EVENT_PREVIEW_PLAYER_REPORTED_TIME = "PreviewPlayerReportedTime";
 export const EVENT_PREVIEW_PLAYER_ENDED_CLIP = "PreviewPlayerEndedClip";
 
 export type GeneratorBuiltShow = {
-  mode: PulseMode;
   song: Song;
   seconds: number;
   start: number;

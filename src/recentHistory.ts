@@ -66,9 +66,9 @@ export function recentUpdate(store: RecipeStore, choice: ShowChoice): RecentUpda
   if (recipe === null) {
     return quietUpdate;
   }
-  const recipes = rememberRecipe(store, recipe);
   const update: RecentUpdate = {
     apply(view: RecentView): void {
+      const recipes = rememberRecipe(store, recipe);
       view.show(recipes);
     },
   };

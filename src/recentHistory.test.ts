@@ -69,6 +69,7 @@ describe("recent recipes", () => {
       start: START,
       syncLights: UNSYNCED,
     });
+    expect(loadRecipes(store)).toEqual([]);
 
     update.apply(view);
 

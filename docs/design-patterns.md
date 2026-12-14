@@ -10,4 +10,4 @@
 
 ## Null object
 
-`recentUpdate` in `src/recentHistory.ts` always returns an update with `apply`. For an iTunes show, `apply` shows the saved list. For an upload, `apply` does nothing. The caller does not check which one it got.
+`recentUpdate` in `src/recentHistory.ts` always returns an update with `apply`. For an iTunes show, `apply` saves the recipe and then shows the list. For an upload, `apply` does nothing. The caller does not check which one it got.

@@ -129,7 +129,6 @@ export class LightShowGenerator {
       this.refreshDownload();
       this.showPreview(frames);
       const show: GeneratorBuiltShow = {
-        mode: mode,
         song: song,
         seconds: seconds,
         start: start,
