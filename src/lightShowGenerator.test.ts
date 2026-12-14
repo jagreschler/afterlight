@@ -2,6 +2,7 @@ import { unzipSync } from "fflate";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AudioAnalysis } from "./analyzeAudio";
 import type { AnalyzedPreview } from "./analyzePreview";
+import { bus, EVENT_GENERATOR_BUILT_SHOW, type GeneratorBuiltShow } from "./events/eventBus";
 import type { Song } from "./itunes";
 import { mountLightShowGenerator, LightShowGenerator } from "./lightShowGenerator";
 
@@ -48,6 +49,7 @@ const LONG_CHOICE = `${LONG_SECONDS} s`;
 
 afterEach(() => {
   document.body.replaceChildren();
+  bus.reset();
 });
 
 describe("light show generator", () => {
@@ -67,12 +69,11 @@ describe("light show generator", () => {
     const view = mount(async () => readyPreview());
     const chosen = song(FIRST_TITLE);
     const seen: Array<{ mode: string; title: string }> = [];
-    view.generator.onGenerate((mode, picked) => {
-      seen.push({ mode: mode, title: picked.trackName });
-    });
-    view.generator.onGenerate((mode, picked) => {
-      seen.push({ mode: mode, title: picked.trackName });
-    });
+    const record = (show: GeneratorBuiltShow): void => {
+      seen.push({ mode: show.mode, title: show.song.trackName });
+    };
+    bus.subscribe(EVENT_GENERATOR_BUILT_SHOW, record);
+    bus.subscribe(EVENT_GENERATOR_BUILT_SHOW, record);
 
     view.generator.songSelected(chosen);
     view.generate.click();

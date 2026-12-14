@@ -1,6 +1,7 @@
 import { analyzePreview, type AnalyzedPreview } from "./analyzePreview";
 import { frameAt } from "./frameAt";
 import { downloadFile } from "./downloadFile";
+import { bus, EVENT_GENERATOR_BUILT_SHOW, type GeneratorBuiltShow } from "./events/eventBus";
 import type { Song } from "./itunes";
 import { mountPreviewRenderer, type LightPreview } from "./previewRenderer";
 import { choreographPulse, type PulseMode } from "./pulse";
@@ -10,7 +11,6 @@ import { writeFseq } from "./fseqWriter";
 import { writeWav } from "./wavWriter";
 import { GenerateShowCard } from "./generateShowCard";
 
-type GenerateHook = (mode: PulseMode, song: Song) => void;
 type AnalyzePreview = (url: string, seconds: number, start: number) => Promise<AnalyzedPreview>;
 type DownloadZip = (name: string, bytes: Uint8Array) => void;
 export type BuiltShow = {
@@ -31,7 +31,6 @@ const FRAME_MS = 20;
 
 export class LightShowGenerator {
   lightShow: Uint8Array[] | null = null;
-  private readonly generateHooks: GenerateHook[] = [];
   private readonly card: GenerateShowCard;
   private readonly analyze: AnalyzePreview;
   private readonly download: DownloadZip;
@@ -76,10 +75,6 @@ export class LightShowGenerator {
     this.songSelected(song);
     this.card.setOptions(seconds, start, syncLights);
     void this.run();
-  }
-
-  onGenerate(hook: GenerateHook): void {
-    this.generateHooks.push(hook);
   }
 
   builtShow(): BuiltShow | null {
@@ -133,7 +128,14 @@ export class LightShowGenerator {
       this.card.setReady(READY);
       this.refreshDownload();
       this.showPreview(frames);
-      this.notify(mode, song);
+      const show: GeneratorBuiltShow = {
+        mode: mode,
+        song: song,
+        seconds: seconds,
+        start: start,
+        syncLights: synced,
+      };
+      bus.publish(EVENT_GENERATOR_BUILT_SHOW, show);
     } catch {
       this.lightShow = null;
       this.zipBytes = null;
@@ -189,12 +191,6 @@ export class LightShowGenerator {
       return false;
     }
     return this.card.syncLights.checked === built.syncLights;
-  }
-
-  private notify(mode: PulseMode, song: Song): void {
-    for (const hook of this.generateHooks) {
-      hook(mode, song);
-    }
   }
 }
 

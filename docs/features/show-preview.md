@@ -6,11 +6,12 @@ The pictures follow the song. Each time update picks the frame for that moment: 
 
 ## Files
 
-- `src/previewPlayer.ts` plays the song and reports how far it has gone.
-- `src/previewPlayerCard.ts` is Play, Pause, the bar, and the time.
+- `src/previewPlayer.ts` plays the song and publishes `PreviewPlayerReportedTime` and `PreviewPlayerEndedClip`.
+- `src/previewPlayerCard.ts` is Play, Pause, the bar, and the time. It listens for those events.
+- `src/events/eventBus.ts` carries them.
 - `src/previewRenderer.ts` shows the two car views.
 - `src/previewDraw.ts` places the photos and the lamp shapes.
 - `src/previewLayout.ts` holds where each lamp sits.
 - `src/frameAt.ts` picks the frame for a moment in the song.
 - `src/lightShowGenerator.ts` paints that frame on the pictures.
-- `src/main.ts` passes the song time to the pictures.
+- `src/main.ts` listens for `PreviewPlayerReportedTime` and paints that frame.
