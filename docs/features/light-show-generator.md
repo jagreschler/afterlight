@@ -6,7 +6,8 @@ Analysis runs once, before anything plays. It makes 50 frames a second, one ever
 
 ## Files
 
-- `src/lightShowGenerator.ts` runs Generate.
+- `src/lightShowGenerator.ts` runs Generate and publishes `ShowGenerated`.
+- `src/events/eventBus.ts` carries that event.
 - `src/generateShowCard.ts` is the button and Sync lights.
 - `src/analyzePreview.ts` loads the audio.
 - `src/analyzeAudio.ts` builds the frames and the beats.

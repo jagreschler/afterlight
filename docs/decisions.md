@@ -185,3 +185,7 @@ The Branches section of `AGENTS.md` now links the Atlassian Gitflow write-up and
 ## 2026-12-02 — One feature note per feature
 
 Each user-facing feature has one short file in `docs/features/`. That is the place a person or an agent looks to see what the feature does and which source files it touches. `docs/features/README.md` lists them. Notes are written by hand in the change that updates the feature, so there is one current description and it does not come from an auto-refresh.
+
+## 2026-12-14 — The generator and the preview player publish events
+
+The Nov 21 agent rules say to publish a past-tense event. Generate and the preview player were still keeping lists of callbacks from earlier pulls. Generate now publishes `ShowGenerated`. The preview player publishes `PlayheadMoved` while the song plays, and `PreviewEnded` when the clip finishes. Recent history listens for the built show. The light preview listens for the playhead. The player card listens for the playhead and for the clip ending. Search still uses its own callbacks.

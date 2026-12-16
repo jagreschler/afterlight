@@ -1,7 +1,14 @@
 import type { Song } from "./itunes";
 import { searchSongs } from "./itunes";
+import {
+  bus,
+  EVENT_SHOW_GENERATED,
+  EVENT_PLAYHEAD_MOVED,
+  type ShowGenerated,
+  type PlayheadMoved,
+} from "./events/eventBus";
 import { mountPreviewPlayer } from "./previewPlayer";
-import { loadRecipes, recipeFromShow, rememberRecipe, type Recipe } from "./recentHistory";
+import { loadRecipes, recentUpdate, type Recipe } from "./recentHistory";
 import { mountRecentHistory } from "./recentHistoryCard";
 import { mountSearchBar } from "./searchBar";
 import { mountLightShowGenerator } from "./lightShowGenerator";
@@ -51,21 +58,17 @@ mountSearchBar(searchRoot, {
 mountUploadSong(uploadRoot, chooseSong);
 const savedRecipes = loadRecipes(localStorage);
 const recent = mountRecentHistory(recentRoot, savedRecipes, replay);
-generator.onGenerate((_mode, song) => {
-  const built = generator.builtShow();
-  if (built === null) {
-    return;
-  }
-  const recipe = recipeFromShow(song, built.seconds, built.start, built.syncLights);
-  if (recipe === null) {
-    return;
-  }
-  const recentRecipes = rememberRecipe(localStorage, recipe);
-  recent.show(recentRecipes);
-});
-preview.onTimeUpdate((currentTime) => {
-  generator.follow(currentTime);
-});
+bus.subscribe(EVENT_SHOW_GENERATED, saveRecent);
+bus.subscribe(EVENT_PLAYHEAD_MOVED, followLights);
+
+function saveRecent(show: ShowGenerated): void {
+  const update = recentUpdate(localStorage, show);
+  update.apply(recent);
+}
+
+function followLights(report: PlayheadMoved): void {
+  generator.follow(report.currentTime);
+}
 
 function replay(recipe: Recipe): void {
   card.show(recipe.song);

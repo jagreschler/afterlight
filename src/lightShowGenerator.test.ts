@@ -2,6 +2,7 @@ import { unzipSync } from "fflate";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AudioAnalysis } from "./analyzeAudio";
 import type { AnalyzedPreview } from "./analyzePreview";
+import { bus, EVENT_SHOW_GENERATED, type ShowGenerated } from "./events/eventBus";
 import type { Song } from "./itunes";
 import { mountLightShowGenerator, LightShowGenerator } from "./lightShowGenerator";
 
@@ -17,8 +18,6 @@ const DISABLED = true;
 const ENABLED = false;
 const UNCHECKED = false;
 const CHECKED = true;
-const SPLIT = "split";
-const TOGETHER = "together";
 const FIRST_TITLE = "Get Lucky";
 const ANALYZING = "Analyzing song…";
 const BUILDING = "Building light show…";
@@ -48,6 +47,7 @@ const LONG_CHOICE = `${LONG_SECONDS} s`;
 
 afterEach(() => {
   document.body.replaceChildren();
+  bus.reset();
 });
 
 describe("light show generator", () => {
@@ -63,31 +63,30 @@ describe("light show generator", () => {
     expect(view.syncLights.checked).toBe(UNCHECKED);
   });
 
-  it("passes split when sync is off and together when it is checked", async () => {
+  it("reports sync off, then sync on, for the song that was generated", async () => {
     const view = mount(async () => readyPreview());
     const chosen = song(FIRST_TITLE);
-    const seen: Array<{ mode: string; title: string }> = [];
-    view.generator.onGenerate((mode, picked) => {
-      seen.push({ mode: mode, title: picked.trackName });
-    });
-    view.generator.onGenerate((mode, picked) => {
-      seen.push({ mode: mode, title: picked.trackName });
-    });
+    const seen: Array<{ syncLights: boolean; title: string }> = [];
+    const record = (show: ShowGenerated): void => {
+      seen.push({ syncLights: show.syncLights, title: show.song.trackName });
+    };
+    bus.subscribe(EVENT_SHOW_GENERATED, record);
+    bus.subscribe(EVENT_SHOW_GENERATED, record);
 
     view.generator.songSelected(chosen);
     view.generate.click();
     await settle();
 
-    const splitNotice = { mode: SPLIT, title: FIRST_TITLE };
-    expect(seen).toEqual([splitNotice, splitNotice]);
+    const unsynced = { syncLights: UNCHECKED, title: FIRST_TITLE };
+    expect(seen).toEqual([unsynced, unsynced]);
 
     view.syncLights.click();
     expect(view.syncLights.checked).toBe(CHECKED);
     view.generate.click();
     await settle();
 
-    const togetherNotice = { mode: TOGETHER, title: FIRST_TITLE };
-    expect(seen).toEqual([splitNotice, splitNotice, togetherNotice, togetherNotice]);
+    const synced = { syncLights: CHECKED, title: FIRST_TITLE };
+    expect(seen).toEqual([unsynced, unsynced, synced, synced]);
   });
 
   it("disables the button while analyzing and building, and leaves it disabled once built", async () => {

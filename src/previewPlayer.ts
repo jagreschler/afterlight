@@ -1,25 +1,31 @@
+import {
+  bus,
+  EVENT_PREVIEW_ENDED,
+  EVENT_PLAYHEAD_MOVED,
+  type PlayheadMoved,
+} from "./events/eventBus";
 import { PreviewPlayerCard } from "./previewPlayerCard";
-
-export type TimeHook = (currentTime: number, duration: number) => void;
 
 export type PreviewControls = {
   load(url: string): void;
-  onEnded(hook: () => void): void;
-  onTimeUpdate(hook: TimeHook): void;
 };
 
 export class PreviewPlayer {
   private readonly audio: HTMLAudioElement;
-  private readonly endedHooks: Array<() => void> = [];
-  private readonly timeHooks: TimeHook[] = [];
 
   constructor(audio: HTMLAudioElement = new Audio()) {
     this.audio = audio;
     audio.addEventListener("ended", () => {
-      this.notifyEnded();
+      bus.publish(EVENT_PREVIEW_ENDED, undefined);
     });
     audio.addEventListener("timeupdate", () => {
-      this.notifyTime();
+      const currentTime = audio.currentTime;
+      const rawDuration = audio.duration;
+      const report: PlayheadMoved = {
+        currentTime: currentTime,
+        duration: clipDuration(rawDuration),
+      };
+      bus.publish(EVENT_PLAYHEAD_MOVED, report);
     });
   }
 
@@ -40,27 +46,6 @@ export class PreviewPlayer {
   get paused(): boolean {
     return this.audio.paused;
   }
-
-  onEnded(hook: () => void): void {
-    this.endedHooks.push(hook);
-  }
-
-  onTimeUpdate(hook: TimeHook): void {
-    this.timeHooks.push(hook);
-  }
-
-  private notifyEnded(): void {
-    for (const hook of this.endedHooks) {
-      hook();
-    }
-  }
-
-  private notifyTime(): void {
-    const duration = Number.isFinite(this.audio.duration) ? this.audio.duration : 0;
-    for (const hook of this.timeHooks) {
-      hook(this.audio.currentTime, duration);
-    }
-  }
 }
 
 export function mountPreviewPlayer(
@@ -69,13 +54,14 @@ export function mountPreviewPlayer(
 ): PreviewControls {
   const card = new PreviewPlayerCard(root);
   const player = new PreviewPlayer(audio);
-
-  player.onTimeUpdate((currentTime, duration) => {
-    card.setTime(currentTime, duration);
-  });
-  player.onEnded(() => {
+  const showTime = (report: PlayheadMoved): void => {
+    card.setTime(report.currentTime, report.duration);
+  };
+  const showStopped = (): void => {
     card.setPlaying(false);
-  });
+  };
+  bus.subscribe(EVENT_PLAYHEAD_MOVED, showTime);
+  bus.subscribe(EVENT_PREVIEW_ENDED, showStopped);
   card.button.addEventListener("click", () => {
     void toggle(player, card);
   });
@@ -85,17 +71,11 @@ export function mountPreviewPlayer(
       player.load(url);
       card.reset();
     },
-    onEnded(hook: () => void): void {
-      player.onEnded(hook);
-    },
-    onTimeUpdate(hook: TimeHook): void {
-      player.onTimeUpdate(hook);
-    },
   };
 }
 
 async function toggle(player: PreviewPlayer, card: PreviewPlayerCard): Promise<void> {
-  if (!player.paused) {
+  if (player.paused === false) {
     player.pause();
     card.setPlaying(false);
     return;
@@ -107,4 +87,11 @@ async function toggle(player: PreviewPlayer, card: PreviewPlayerCard): Promise<v
   } catch {
     card.setPlaying(false);
   }
+}
+
+function clipDuration(duration: number): number {
+  if (Number.isFinite(duration) === false) {
+    return 0;
+  }
+  return duration;
 }

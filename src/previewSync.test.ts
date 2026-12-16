@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { AudioAnalysis } from "./analyzeAudio";
+import { bus, EVENT_PLAYHEAD_MOVED, type PlayheadMoved } from "./events/eventBus";
 import type { Song } from "./itunes";
 import { mountPreviewPlayer } from "./previewPlayer";
 import { mountLightShowGenerator } from "./lightShowGenerator";
@@ -18,6 +19,7 @@ const SONG_SECONDS = 30;
 
 afterEach(() => {
   document.body.replaceChildren();
+  bus.reset();
 });
 
 describe("preview sync", () => {
@@ -26,11 +28,12 @@ describe("preview sync", () => {
     const playerRoot = document.createElement("div");
     const showRoot = document.createElement("div");
     document.body.append(playerRoot, showRoot);
-    const player = mountPreviewPlayer(playerRoot, audio);
+    mountPreviewPlayer(playerRoot, audio);
     const generator = mountLightShowGenerator(showRoot, async () => readyPreview());
-    player.onTimeUpdate((currentTime) => {
-      generator.follow(currentTime);
-    });
+    const follow = (report: PlayheadMoved): void => {
+      generator.follow(report.currentTime);
+    };
+    bus.subscribe(EVENT_PLAYHEAD_MOVED, follow);
     generator.songSelected(uploadedSong());
     const start = showRoot.querySelector(".start-point input");
     if (!(start instanceof HTMLInputElement)) {

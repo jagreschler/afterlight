@@ -15,6 +15,25 @@ export type RecipeStore = {
   setItem(key: string, value: string): void;
 };
 
+export type RecentView = {
+  show(recipes: Recipe[]): void;
+};
+
+export type RecentUpdate = {
+  apply(view: RecentView): void;
+};
+
+type ShowChoice = {
+  song: Song;
+  seconds: number;
+  start: number;
+  syncLights: boolean;
+};
+
+const quietUpdate: RecentUpdate = {
+  apply(): void {},
+};
+
 export function loadRecipes(store: RecipeStore): Recipe[] {
   try {
     const raw = store.getItem(STORAGE_KEY);
@@ -40,6 +59,20 @@ export function rememberRecipe(store: RecipeStore, recipe: Recipe): Recipe[] {
     return current;
   }
   return kept;
+}
+
+export function recentUpdate(store: RecipeStore, choice: ShowChoice): RecentUpdate {
+  const recipe = recipeFromShow(choice.song, choice.seconds, choice.start, choice.syncLights);
+  if (recipe === null) {
+    return quietUpdate;
+  }
+  const update: RecentUpdate = {
+    apply(view: RecentView): void {
+      const recipes = rememberRecipe(store, recipe);
+      view.show(recipes);
+    },
+  };
+  return update;
 }
 
 export function recipeFromShow(

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { loadRecipes, recipeFromShow, rememberRecipe, type Recipe, type RecipeStore } from "./recentHistory";
+import { loadRecipes, recentUpdate, recipeFromShow, rememberRecipe, type Recipe, type RecipeStore } from "./recentHistory";
 import type { Song } from "./itunes";
 import { mountRecentHistory } from "./recentHistoryCard";
 
@@ -57,6 +57,41 @@ describe("recent recipes", () => {
     const uploaded = recipeFromShow(song(UPLOAD_ID, "My Song", ""), SECONDS, START, UNSYNCED);
 
     expect(uploaded).toBeNull();
+    expect(loadRecipes(store)).toEqual([]);
+  });
+
+  it("shows an iTunes show on the recent list", () => {
+    const store = memory();
+    const view = mountRecentHistory(root(), [], () => undefined);
+    const update = recentUpdate(store, {
+      song: song(TRACK_ID, TITLE, ARTIST),
+      seconds: SECONDS,
+      start: START,
+      syncLights: UNSYNCED,
+    });
+    expect(loadRecipes(store)).toEqual([]);
+
+    update.apply(view);
+
+    expect(view.root.hidden).toBe(false);
+    expect(view.root.textContent).toContain(TITLE);
+    expect(loadRecipes(store)[0]?.song.trackName).toBe(TITLE);
+  });
+
+  it("leaves the recent list empty for an uploaded show", () => {
+    const store = memory();
+    const view = mountRecentHistory(root(), [], () => undefined);
+    const update = recentUpdate(store, {
+      song: song(UPLOAD_ID, "My Song", ""),
+      seconds: SECONDS,
+      start: START,
+      syncLights: UNSYNCED,
+    });
+
+    update.apply(view);
+
+    expect(view.root.hidden).toBe(HIDDEN);
+    expect(view.root.textContent).not.toContain("My Song");
     expect(loadRecipes(store)).toEqual([]);
   });
 
